@@ -9,22 +9,33 @@ import type {
   ColumnConfigType,
   PaginationType
 } from "@/components/type";
+import { mockApi, pageConfigOptions } from "@/mock/index";
+import type { PageConfigItem } from "@/mock/index";
 
 const router = useRouter();
 
 // 筛选表单配置
 const formInfo: FormItemConfigType[] = [
   {
-    prop: "pageId",
+    prop: "id",
     type: "input",
-    title: "页面ID",
-    placeholder: "请输入页面ID"
+    title: "配置ID",
+    placeholder: "请输入配置ID"
   },
   {
     prop: "pageName",
     type: "input",
     title: "页面名称",
     placeholder: "请输入页面名称"
+  },
+  {
+    prop: "pageType",
+    type: "select",
+    title: "页面类型",
+    placeholder: "请选择页面类型",
+    options: "pageTypeOptions",
+    value: "value",
+    label: "label"
   },
   {
     prop: "status",
@@ -39,10 +50,8 @@ const formInfo: FormItemConfigType[] = [
 
 // 下拉框数据源
 const allOptions = {
-  statusOptions: [
-    { value: 0, label: "禁用" },
-    { value: 1, label: "启用" }
-  ]
+  statusOptions: pageConfigOptions.status,
+  pageTypeOptions: pageConfigOptions.pageType
 };
 
 // 操作按钮列表
@@ -68,8 +77,8 @@ const columns: ColumnConfigType[] = [
     width: 80
   },
   {
-    prop: "pageId",
-    label: "页面ID",
+    prop: "id",
+    label: "配置ID",
     width: 120
   },
   {
@@ -79,51 +88,33 @@ const columns: ColumnConfigType[] = [
     overflowTip: true
   },
   {
-    prop: "pageUrl",
-    label: "页面地址",
-    width: 200,
-    type: "link",
+    prop: "pageType",
+    label: "页面类型",
+    width: 120,
     overflowTip: true
   },
   {
     prop: "status",
     label: "状态",
-    width: 100,
-    contentMap: {
-      status: {
-        0: "禁用",
-        1: "启用"
-      }
-    }
+    width: 100
   },
   {
-    prop: "operator",
-    label: "操作人",
+    prop: "description",
+    label: "页面描述",
+    width: 300,
+    overflowTip: true
+  },
+  {
+    prop: "updateBy",
+    label: "更新人",
     width: 120
   },
   {
-    prop: "updateTime",
+    prop: "updatedAt",
     label: "更新时间",
     width: 180,
     type: "date",
     format: "YYYY-MM-DD HH:mm:ss"
-  },
-  {
-    prop: "creator",
-    label: "创建人",
-    width: 120
-  },
-  {
-    prop: "createTime",
-    label: "创建时间",
-    width: 180,
-    type: "date",
-    format: "YYYY-MM-DD HH:mm:ss"
-  },
-  {
-    prop: "version",
-    label: "版本",
-    width: 100
   },
   {
     type: "action",
@@ -135,7 +126,7 @@ const columns: ColumnConfigType[] = [
         type: "primary",
         size: "small",
         click: (row: any) => {
-          router.push(`/page-config/edit?id=${row.pageId}`);
+          router.push(`/page-config/edit?id=${row.id}`);
         }
       },
       {
@@ -144,7 +135,7 @@ const columns: ColumnConfigType[] = [
         size: "small",
         click: (row: any) => {
           // 执行删除操作
-          console.log("删除页面配置", row.pageId);
+          console.log("删除页面配置", row.id);
         }
       }
     ]
@@ -168,30 +159,17 @@ const loading = ref(false);
 // 获取列表数据
 const getList = (isManual: boolean = false) => {
   loading.value = true;
-  // 模拟API请求
-  setTimeout(() => {
-    // 生成mock数据
-    const mockData = Array.from({ length: pagination.pageSize }, (_, index) => {
-      const id = (pagination.currentPage - 1) * pagination.pageSize + index + 1;
-      return {
-        pageId: `PAGE_${id.toString().padStart(3, '0')}`,
-        pageName: `页面${id}`,
-        pageUrl: `/page/${id}`,
-        filterConfig: JSON.stringify({ filters: [] }),
-        tableConfig: JSON.stringify({ columns: [] }),
-        formConfig: JSON.stringify({ fields: [] }),
-        status: Math.floor(Math.random() * 2),
-        operator: "admin",
-        updateTime: new Date(Date.now() - Math.random() * 10 * 24 * 60 * 60 * 1000).toISOString(),
-        creator: "admin",
-        createTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
-        version: `v1.${id}`
-      };
-    });
-    tableData.value = mockData;
-    pagination.total = 100; // 模拟总数据量
+  // 使用mock API获取数据
+  mockApi.getPageConfigList().then((res: any) => {
+    if (res.code === 200) {
+      tableData.value = res.data.list;
+      pagination.total = res.data.total;
+    }
     loading.value = false;
-  }, 500);
+  }).catch((err: any) => {
+    console.error('获取页面配置列表失败:', err);
+    loading.value = false;
+  });
 };
 
 // 重置表单
@@ -236,9 +214,23 @@ onMounted(() => {
         :pagination="pagination"
         :contentMap="{
           status: {
-            0: '禁用',
-            1: '启用'
+            1: '启用',
+            2: '禁用',
+            3: '维护中'
+          },
+          pageType: {
+            home: '首页',
+            product: '产品页',
+            about: '关于我们',
+            contact: '联系我们',
+            blog: '博客页',
+            other: '其他'
           }
+        }"
+        :resize="{
+          containerClass: 'content-container',
+          formClass: 'm-select-form',
+          offset: 20
         }"
         @updatePaginationInfo="updatePaginationInfo"
       />

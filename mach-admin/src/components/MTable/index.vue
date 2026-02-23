@@ -280,20 +280,22 @@ const getColContent = (column: any, row: any) => {
 };
 
 let selectedList = ref([]);
-let selectedNum = computed(() => {
+const selectedNum = computed(() => {
   // 使用new set是因为需要处理嵌套表格会出现重复key
-  const selectedLen =
-    selectedList.value &&
-    [
-      ...new Set(
-        selectedList.value.filter(item => !!item).map(item => item[selectedKey])
-      )
-    ].length;
-
-  if (selectedKey) {
-    return selectedLen;
+  if (!selectedList.value || !selectedList.value.length) {
+    return 0;
   }
-  return selectedList.value && selectedList.value.length;
+  
+  if (selectedKey) {
+    const uniqueKeys = new Set(
+      selectedList.value
+        .filter(item => !!item)
+        .map(item => item[selectedKey])
+    );
+    return uniqueKeys.size;
+  }
+  
+  return selectedList.value.length;
 });
 
 // 判断是否需要回显勾选
@@ -447,7 +449,14 @@ const getColumnVideoUrl = (
 watch(
   () => props.tableData,
   () => {
-    if (isRestoreCheck.value) restoreCheck();
+    // 避免在表格数据变化时立即触发restoreCheck，可能导致递归更新
+    // 只有当selectedList有值时才进行恢复检查
+    if (isRestoreCheck.value && selectedList.value.length > 0) {
+      // 使用nextTick避免同步更新导致的递归
+      nextTick(() => {
+        restoreCheck();
+      });
+    }
   }
 );
 
@@ -471,24 +480,86 @@ const updateCols = (newColumns: any) => {
 
 let _tableHeight = ref<number>(props.height ?? 500);
 
+// 防抖函数
+const debounce = (func: Function, wait: number) => {
+  let timeout: number | null = null;
+  return function(...args: any[]) {
+    if (timeout) clearTimeout(timeout);
+    timeout = window.setTimeout(() => {
+      func.apply(this, args);
+    }, wait);
+  };
+};
+
 const setTableHeight = async () => {
   if (!resize) return;
 
   await nextTick();
-  const containerClass = resize?.containerClass || "app-main";
-  const formClass = resize?.formClass || "m-select-form";
+  
+  // 尝试多种可能的容器类名
+  const containerClasses = [
+    resize?.containerClass,
+    "content-container",
+    "app-main",
+    "main-container",
+    "container",
+    "layout-content",
+    "content-wrapper"
+  ].filter(Boolean) as string[];
+  
+  let mainHeight: number | undefined;
+  for (const cls of containerClasses) {
+    const element = document.querySelector("." + cls);
+    if (element) {
+      mainHeight = element.offsetHeight;
+      break;
+    }
+  }
+  
+  // 如果找不到容器元素，使用body的高度
+  if (!mainHeight) {
+    mainHeight = document.body.offsetHeight;
+  }
+  
+  // 尝试多种可能的表单类名
+  const formClasses = [
+    resize?.formClass,
+    "m-select-form",
+    "select-form",
+    "filter-form",
+    "search-form"
+  ].filter(Boolean) as string[];
+  
+  let headerHeight = 0;
+  for (const cls of formClasses) {
+    const element = document.querySelector("." + cls);
+    if (element) {
+      headerHeight = element.offsetHeight;
+      break;
+    }
+  }
+  
+  // 动态计算边距和间距
   const offset = resize?.offset || 0;
-  const mainHeight = document.querySelector("." + containerClass)?.offsetHeight;
-  const headerHeight = document.querySelector("." + formClass)?.offsetHeight || 0;
-  const padAndMarHeight = 81 + 48;
-  const height = mainHeight! - headerHeight - padAndMarHeight - offset;
+  const padAndMarHeight = 129; // 81 + 48
+  
+  // 计算表格高度
+  const height = Math.max(300, mainHeight - headerHeight - padAndMarHeight - offset);
   _tableHeight.value = height;
 };
 
+// 创建防抖版本的setTableHeight
+const debouncedSetTableHeight = debounce(setTableHeight, 100);
+
 const setTableResize = () => {
   if (!resize) return;
-  window.addEventListener("resize", setTableHeight, false);
+  window.addEventListener("resize", debouncedSetTableHeight, false);
   setTableHeight();
+};
+
+const removeResizeListener = () => {
+  if (!resize) return;
+  window.removeEventListener("resize", debouncedSetTableHeight, false);
 };
 
 defineExpose({
@@ -510,6 +581,7 @@ const relateSelectForm = (payload: any) => {
 
 const offEmitter = () => {
   emitter.off("handleShowBtn", relateSelectForm);
+  removeResizeListener();
 };
 
 onMounted(() => {

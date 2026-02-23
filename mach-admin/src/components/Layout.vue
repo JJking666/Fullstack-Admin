@@ -149,8 +149,8 @@ const isParentActive = (parentPath: string) => {
       </aside>
 
       <!-- 右侧内容区域 -->
-      <main class="flex-1 bg-gray-50 p-6 overflow-y-auto">
-        <div class="bg-white rounded-xl shadow-md p-[24px] min-h-[calc(100vh-128px)]transition-all duration-300 hover:shadow-lg">
+      <main class="content-container flex-1 bg-gray-50 p-6 overflow-y-auto">
+        <div class="bg-white rounded-xl shadow-md p-[24px] min-h-[calc(100vh-128px)] transition-all duration-300 hover:shadow-lg">
           <!-- 子路由内容 -->
           <router-view v-slot="{ Component }">
             <transition name="fade" mode="out-in">

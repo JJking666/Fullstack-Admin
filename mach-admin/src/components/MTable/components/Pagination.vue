@@ -4,10 +4,10 @@ import {
   defineProps,
   watch,
   ref,
-  defineEmits
+  defineEmits,
+  computed
 } from "vue";
 import { useRoute } from "vue-router";
-import { cloneDeep } from "@/utils/common";
 import type { PaginationType, PaginationEmits } from "../../type";
 
 defineOptions({
@@ -97,20 +97,22 @@ watch(
   }
 );
 
-let selectedNum = computed(() => {
+const selectedNum = computed(() => {
   // 使用new set是因为需要处理嵌套表格会出现重复key
-  const selectedLen =
-    props.selectedList &&
-    [
-      ...new Set(
-        props.selectedList.filter(item => !!item).map(item => item[selectedKey])
-      )
-    ].length;
-
-  if (selectedKey) {
-    return selectedLen;
+  if (!props.selectedList || !props.selectedList.length) {
+    return 0;
   }
-  return props.selectedList && props.selectedList.length;
+  
+  if (selectedKey) {
+    const uniqueKeys = new Set(
+      props.selectedList
+        .filter(item => !!item)
+        .map(item => item[selectedKey])
+    );
+    return uniqueKeys.size;
+  }
+  
+  return props.selectedList.length;
 });
 
 const handleCurrentChange = (current: number) => {
@@ -142,8 +144,7 @@ const useNextPage = () => {
   }
 };
 
-const computedProperty = require('vue').computed;
-const computed = computedProperty;
+
 </script>
 
 <template>

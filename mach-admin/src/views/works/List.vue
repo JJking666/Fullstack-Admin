@@ -9,6 +9,8 @@ import type {
   ColumnConfigType,
   PaginationType
 } from "@/components/type";
+import { mockApi, worksOptions } from "@/mock/index";
+import type { WorksItem } from "@/mock/index";
 
 const router = useRouter();
 
@@ -30,6 +32,15 @@ const formInfo: FormItemConfigType[] = [
     label: "label"
   },
   {
+    prop: "category",
+    type: "select",
+    title: "分类",
+    placeholder: "请选择分类",
+    options: "categoryOptions",
+    value: "value",
+    label: "label"
+  },
+  {
     prop: "createTime",
     type: "time",
     title: "创建时间",
@@ -41,11 +52,8 @@ const formInfo: FormItemConfigType[] = [
 
 // 下拉框数据源
 const allOptions = {
-  statusOptions: [
-    { value: 0, label: "草稿" },
-    { value: 1, label: "发布" },
-    { value: 2, label: "下架" }
-  ]
+  statusOptions: worksOptions.status,
+  categoryOptions: worksOptions.category
 };
 
 // 操作按钮列表
@@ -71,41 +79,65 @@ const columns = ref<ColumnConfigType[]>([
     width: 80
   },
   {
-    prop: "id",
-    label: "作品ID",
-    width: 120
-  },
-  {
-    prop: "title",
-    label: "作品标题",
-    width: 200,
-    overflowTip: true
-  },
-  {
-    prop: "description",
-    label: "作品描述",
-    width: 300,
-    overflowTip: true
-  },
-  {
-    prop: "status",
-    label: "状态",
-    width: 100
-  },
-  {
-    prop: "createTime",
-    label: "创建时间",
-    width: 180,
-    type: "date",
-    format: "YYYY-MM-DD HH:mm:ss"
-  },
-  {
-    prop: "updateTime",
-    label: "更新时间",
-    width: 180,
-    type: "date",
-    format: "YYYY-MM-DD HH:mm:ss"
-  },
+      prop: "id",
+      label: "作品ID",
+      width: 120
+    },
+    {
+      prop: "title",
+      label: "作品标题",
+      width: 200,
+      overflowTip: true
+    },
+    {
+      prop: "category",
+      label: "分类",
+      width: 120,
+      overflowTip: true
+    },
+    {
+      prop: "client",
+      label: "客户",
+      width: 120,
+      overflowTip: true
+    },
+    {
+      prop: "budget",
+      label: "预算",
+      width: 100
+    },
+    {
+      prop: "status",
+      label: "状态",
+      width: 100
+    },
+    {
+      prop: "startDate",
+      label: "开始日期",
+      width: 150,
+      type: "date",
+      format: "YYYY-MM-DD"
+    },
+    {
+      prop: "endDate",
+      label: "结束日期",
+      width: 150,
+      type: "date",
+      format: "YYYY-MM-DD"
+    },
+    {
+      prop: "description",
+      label: "作品描述",
+      width: 300,
+      overflowTip: true
+    },
+    {
+      prop: "createdAt",
+      label: "创建时间",
+      width: 180,
+      type: "date",
+      format: "YYYY-MM-DD HH:mm:ss"
+    },
   {
     type: "action",
     label: "操作",
@@ -146,9 +178,17 @@ const pagination = ref<PaginationType>({
 // 内容映射
 const contentMap = ref({
   status: {
-    0: '草稿',
-    1: '发布',
-    2: '下架'
+    1: '进行中',
+    2: '已完成',
+    3: '已暂停',
+    4: '已取消'
+  },
+  category: {
+    website: '网站设计',
+    app: '移动应用',
+    branding: '品牌设计',
+    packaging: '包装设计',
+    other: '其他'
   }
 });
 
@@ -158,24 +198,17 @@ const loading = ref(false);
 // 获取列表数据
 const getList = (isManual: boolean = false) => {
   loading.value = true;
-  // 模拟API请求
-  setTimeout(() => {
-    // 生成mock数据
-    const mockData = Array.from({ length: pagination.pageSize }, (_, index) => {
-      const id = (pagination.currentPage - 1) * pagination.pageSize + index + 1;
-      return {
-        id,
-        title: `作品标题${id}`,
-        description: `这是作品${id}的描述信息，用于展示作品的详细内容。`,
-        status: Math.floor(Math.random() * 3),
-        createTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
-        updateTime: new Date(Date.now() - Math.random() * 10 * 24 * 60 * 60 * 1000).toISOString()
-      };
-    });
-    tableData.value = mockData;
-    pagination.total = 100; // 模拟总数据量
+  // 使用mock API获取数据
+  mockApi.getWorksList().then((res: any) => {
+    if (res.code === 200) {
+      tableData.value = res.data.list;
+      pagination.value.total = res.data.total;
+    }
     loading.value = false;
-  }, 500);
+  }).catch((err: any) => {
+    console.error('获取作品列表失败:', err);
+    loading.value = false;
+  });
 };
 
 // 重置表单
@@ -212,13 +245,18 @@ onMounted(() => {
     />
     
     <!-- 表格 -->
-    <div class="mt-4">
+    <div class="mt-[20px]">
       <MTable
-        :columns="columns.value"
-        :tableData="tableData.value"
-        :loading="loading.value"
-        :pagination="pagination.value"
-        :contentMap="contentMap.value"
+        :columns="columns"
+        :tableData="tableData"
+        :loading="loading"
+        :pagination="pagination"
+        :contentMap="contentMap"
+        :resize="{
+          containerClass: 'content-container',
+          formClass: 'm-select-form',
+          offset: 50
+        }"
         @updatePaginationInfo="updatePaginationInfo"
       />
     </div>
