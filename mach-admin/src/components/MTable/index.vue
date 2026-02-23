@@ -721,7 +721,7 @@ onUnmounted(() => {
               </template>
               <!-- 操作栏场景 -->
               <template v-else-if="column.type === COLUMN_TYPE.ACTION">
-                <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="flex flex-wrap items-center justify-center gap-[8px]">
                   <el-button
                     v-for="(item, idx) in column.btnList"
                     :key="idx"

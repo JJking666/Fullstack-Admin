@@ -60,7 +60,7 @@ const actionBtnList: ActionListItemType[] = [
 ];
 
 // 表格列配置
-const columns: ColumnConfigType[] = [
+const columns = ref<ColumnConfigType[]>([
   {
     type: "selection",
     width: 60
@@ -130,7 +130,7 @@ const columns: ColumnConfigType[] = [
       }
     ]
   }
-];
+]);
 
 // 表格数据
 const tableData = ref<any[]>([]);
@@ -214,11 +214,11 @@ onMounted(() => {
     <!-- 表格 -->
     <div class="mt-4">
       <MTable
-        :columns="columns"
-        :tableData="tableData"
-        :loading="loading"
-        :pagination="pagination"
-        :contentMap="contentMap"
+        :columns="columns.value"
+        :tableData="tableData.value"
+        :loading="loading.value"
+        :pagination="pagination.value"
+        :contentMap="contentMap.value"
         @updatePaginationInfo="updatePaginationInfo"
       />
     </div>

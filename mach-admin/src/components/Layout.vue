@@ -64,30 +64,30 @@ const isParentActive = (parentPath: string) => {
 <template>
   <div class="h-screen flex flex-col font-sans">
     <!-- 顶部导航栏 -->
-    <header class="bg-cyan-600 text-white shadow-md z-10">
-      <div class="flex items-center justify-between h-14 px-6">
-        <div class="flex items-center">
+    <header class="bg-linear-to-r from-[#4460f5] to-[#367afa] text-white shadow-lg z-10 ">
+      <div class="flex items-center justify-between h-14 px-[32px] py-[12px]">
+        <div class="flex items-center gap-[12px]">
           <el-button
             type="info"
             circle
             icon="Menu"
             size="small"
-            class="mr-4 bg-white/10 hover:bg-white/20 text-white border-none"
+            class="mr-4 bg-white/10 hover:bg-white/20 text-white border-none transition-all duration-300"
             @click="toggleCollapse"
           />
-          <h2 class="font-bold flex items-center mb-0">
+          <h2 class="font-bold flex items-center mb-0 text-xl text-[white]">
             后台管理系统
           </h2>
         </div>
-        <div class="flex items-center gap-4">
-          <div class="flex items-center gap-2">
+        <div class="flex items-center ">
+          <div class="flex items-center gap-[24px]">
             <el-badge value="3" :hidden="false" class="mr-1">
-              <el-button circle icon="Bell" size="small" class="bg-white/10 hover:bg-white/20 text-white border-none" />
+              <el-button circle icon="Bell" size="small" class="bg-white/10 hover:bg-white/20 text-white border-none transition-all duration-300" />
             </el-badge>
             <el-dropdown>
-              <span class="flex items-center gap-2 cursor-pointer hover:text-blue-100 transition-colors">
+              <span class="flex items-center gap-[6px] cursor-pointer hover:text-blue-100 transition-colors duration-300">
                 <el-avatar size="small" :src="'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'" class="border-2 border-white/30" />
-                <span class="font-medium">管理员</span>
+                <span class="font-medium text-[white]">管理员</span>
                 <el-icon class="el-icon--right"><ArrowDown /></el-icon>
               </span>
               <template #dropdown>
@@ -115,15 +115,15 @@ const isParentActive = (parentPath: string) => {
     <!-- 主内容区 -->
     <div class="flex flex-1 overflow-hidden">
       <!-- 左侧菜单栏 -->
-      <aside class="bg-white shadow-md border-r border-gray-200 overflow-y-auto" :class="isCollapse ? 'w-16' : 'w-64'">
+      <aside class="bg-gradient-to-b from-[#F8FAFC] to-[#FFFFFF] shadow-md border-r border-gray-100 overflow-y-auto transition-all duration-300" :class="isCollapse ? 'w-16' : 'w-[240px]'">
         <el-menu
             :collapse="isCollapse"
             :default-active="route.path"
             class="h-full bg-transparent"
             router
-            active-text-color="#06b6d4"
-            background-color="white"
-            text-color="#606266"
+            active-text-color="#165DFF"
+            background-color="transparent"
+            text-color="#4B5563"
           >
           <el-sub-menu
             v-for="item in menuItems"
@@ -131,7 +131,7 @@ const isParentActive = (parentPath: string) => {
             :index="item.index"
           >
             <template #title>
-              <el-icon :class="[isCollapse ? 'text-center' : '', 'w-5 h-5 text-cyan-600']">
+              <el-icon :class="[isCollapse ? 'text-center' : '', 'w-5 h-5 text-[#165DFF]']">
                 <component :is="item.icon" />
               </el-icon>
               <span v-if="!isCollapse" class="font-medium text-gray-700">{{ item.title }}</span>
@@ -140,7 +140,7 @@ const isParentActive = (parentPath: string) => {
               v-for="child in item.children"
               :key="child.index"
               :index="child.index"
-              class="hover:bg-blue-50 transition-colors"
+              class="hover:bg-blue-50 transition-all duration-300"
             >
               {{ child.title }}
             </el-menu-item>
@@ -150,7 +150,7 @@ const isParentActive = (parentPath: string) => {
 
       <!-- 右侧内容区域 -->
       <main class="flex-1 bg-gray-50 p-6 overflow-y-auto">
-        <div class="bg-white rounded-lg shadow-md p-6 min-h-[calc(100vh-128px)] border-l-4 border-cyan-500">
+        <div class="bg-white rounded-xl shadow-md p-[24px] min-h-[calc(100vh-128px)]transition-all duration-300 hover:shadow-lg">
           <!-- 子路由内容 -->
           <router-view v-slot="{ Component }">
             <transition name="fade" mode="out-in">

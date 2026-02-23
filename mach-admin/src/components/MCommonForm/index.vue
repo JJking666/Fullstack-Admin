@@ -136,7 +136,7 @@ onMounted(() => {
       </el-form-item>
     </el-form>
     <!-- 表单下方的操作按钮 -->
-    <div v-if="hasActionBtn" class="actionList flex gap-2 justify-end mt-4">
+    <div v-if="hasActionBtn" class="actionList flex gap-[8px] justify-end mt-[16px]">
       <div v-for="item in actionBtnList" :key="item.title">
         <template v-if="item.type === 'slot'">
           <slot :name="`action-${item.prop}`" />

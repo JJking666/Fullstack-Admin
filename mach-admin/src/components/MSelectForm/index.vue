@@ -354,7 +354,7 @@ onMounted(() => {
       </slot>
     </el-form>
     <!-- 筛选项下方的操作按钮 -->
-    <div class="actionList flex gap-2">
+    <div class="actionList flex gap-[8px]">
       <div v-for="item in actionBtnList" :key="item.title">
         <template v-if="item.type === 'slot'">
           <slot :name="`action-${item.prop}`" />
